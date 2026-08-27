@@ -1,75 +1,55 @@
+const { McpServer } = require("@modelcontextprotocol/server");
+const { serveStdio } = require("@modelcontextprotocol/server/stdio");
+const z = require("zod");
+
 const weatherHandler = require("./handlers/weather");
-const express = require("express");
-const http = require("http");
-const WebSocket = require("ws");
 
-const app = express();
-const path = require("path");
-app.use(express.static(path.join(__dirname, "../public")));
-
-const PORT = process.env.PORT || 3000;
-
-// HTTPエンドポイント（起動確認）
-app.get("/", (req, res) => {
-  res.send("MCP Server Running");
-});
-
-// ExpressのHTTPサーバーを作成
-const server = http.createServer(app);
-
-// WebSocketサーバーをHTTPサーバーに紐付け
-const wss = new WebSocket.Server({
-  server,
-  path: "/mcp",
-});
-
-// WebSocket接続
-wss.on("connection", (ws) => {
-  console.log("Client connected");
-
-  // メッセージ受信
-  ws.on("message", async (message) => {
-    console.log("[Receive]", message.toString());
-
-    let request;
-
-    try {
-      request = JSON.parse(message);
-    } catch (err) {
-      ws.send(
-        JSON.stringify({
-          error: {
-            message: "Invalid JSON",
-          },
-        })
-      );
-      return;
-    }
-
-    // 仮実装
-    if (request.method === "weather.get") {
-        // const response = weatherHandler.handleWeather(request);
-        const response = await weatherHandler.handleWeather(request);
-        console.log("[Send]", response);
-        ws.send(JSON.stringify(response));
-    } else {
-      ws.send(
-        JSON.stringify({
-          id: request.id,
-          error: {
-            message: "Unknown method",
-          },
-        })
-      );
-    }
+function createServer() {
+  const server = new McpServer({
+    name: "weather-mcp",
+    version: "1.0.0",
   });
 
-  ws.on("close", () => {
-    console.log("Client disconnected");
-  });
-});
+  server.registerTool(
+    "get_weather",
+    {
+      title: "Get Weather",
+      description: "指定した場所の天気を取得します",
+      inputSchema: z.object({
+        location: z
+          .string()
+          .describe("天気を取得する場所。例: Tokyo"),
+      }),
+    },
+    async ({ location }) => {
+      try {
+        const weather = await weatherHandler.handleWeather(location);
 
-// サーバー起動
-server.listen(PORT, "0.0.0.0", () => {
-  console.log(`Server listening on http://localhost:${PORT}`);
-});
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify(weather),
+            },
+          ],
+        };
+      } catch (error) {
+        return {
+          content: [
+            {
+              type: "text",
+              text: error.message,
+            },
+          ],
+          isError: true,
+        };
+      }
+    }
+  );
+
+  return server;
+}
+
+void serveStdio(createServer);
+
+console.error("Weather MCP Server running on stdio");

@@ -1,22 +1,3 @@
-const CITY = {
-    Tokyo: {
-        latitude: 35.6762,
-        longitude: 139.6503
-    },
-    Osaka: {
-        latitude: 34.6937,
-        longitude: 135.5023
-    },
-    Sapporo: {
-        latitude: 43.0618,
-        longitude: 141.3545
-    },
-    Fukuoka: {
-        latitude: 33.5902,
-        longitude: 130.4017
-    }
-};
-
 const WEATHER = {
     0: "Sunny",
     1: "Mainly Clear",
@@ -29,20 +10,38 @@ const WEATHER = {
 };
 
 async function getWeather(location) {
+    const geocodeUrl =
+        `https://geocoding-api.open-meteo.com/v1/search` +
+        `?name=${encodeURIComponent(location)}` +
+        `&count=1` +
+        `&language=ja` +
+        `&format=json`;
 
-    const city = CITY[location];
+    const geocodeResponse = await fetch(geocodeUrl);
 
-    if (!city) {
+    if (!geocodeResponse.ok) {
+        throw new Error("Geocoding API request failed");
+    }
+
+    const geocodeJson = await geocodeResponse.json();
+    const place = geocodeJson.results?.[0];
+
+    if (!place) {
         return null;
     }
 
     const url =
         `https://api.open-meteo.com/v1/forecast` +
-        `?latitude=${city.latitude}` +
-        `&longitude=${city.longitude}` +
+        `?latitude=${place.latitude}` +
+        `&longitude=${place.longitude}` +
         `&current=temperature_2m,weather_code`;
 
     const response = await fetch(url);
+
+    if (!response.ok) {
+        throw new Error("Weather API request failed");
+    }
+
     const json = await response.json();
 
     return {
