@@ -4,11 +4,14 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
+    "inspector": "npx @modelcontextprotocol/inspector@latest node src/server.js",
     "test": "jest"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "^2.0.0",
     "express": "^5.1.0",
-    "ws": "^8.18.3"
+    "ws": "^8.18.3",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "jest": "^30.0.0",

@@ -1,39 +1,22 @@
 const weatherService = require("../services/weatherService");
 
-async function handleWeather(request) {
-  const location = request.params?.location;
-
+async function handleWeather(location, provider = "api") {
   if (!location) {
-    return {
-      id: request.id,
-      error: {
-        message: "location is required"
-      }
-    };
+    throw new Error("location is required");
   }
 
-  const provider = request.params.provider || "mock";
-
   const weather = await weatherService.getWeather(
-      provider,
-      request.params.location
+    provider,
+    location
   );
 
   if (!weather) {
-    return {
-      id: request.id,
-      error: {
-        message: "Location not found"
-      }
-    };
+    throw new Error("Location not found");
   }
 
-  return {
-    id: request.id,
-    result: weather
-  };
+  return weather;
 }
 
 module.exports = {
-  handleWeather
+  handleWeather,
 };
