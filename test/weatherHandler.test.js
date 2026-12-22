@@ -4,29 +4,17 @@ describe("weatherHandler", () => {
 
     test("location未指定", async () => {
 
-        const response = await weatherHandler.handleWeather({
-            id: 1,
-            params: {
-                provider: "mock"
-            }
-        });
-
-        expect(response.error.message)
-            .toBe("location is required");
+        await expect(
+            weatherHandler.handleWeather("", "mock")
+        ).rejects.toThrow("location is required");
 
     });
 
     test("Tokyo", async () => {
 
-        const response = await weatherHandler.handleWeather({
-            id: 1,
-            params: {
-                provider: "mock",
-                location: "Tokyo"
-            }
-        });
+        const response = await weatherHandler.handleWeather("Tokyo", "mock");
 
-        expect(response.result.weather)
+        expect(response.weather)
             .toBe("Sunny");
 
     });

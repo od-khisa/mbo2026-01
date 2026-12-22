@@ -4,6 +4,7 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
+    "inspector": "npx @modelcontextprotocol/inspector@latest node src/server.js",
     "test": "jest"
   },
   "dependencies": {
