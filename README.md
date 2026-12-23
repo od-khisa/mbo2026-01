@@ -101,6 +101,35 @@ npm test
 
 詳細は[docs/vscode-copilot.md](docs/vscode-copilot.md)を参照してください。
 
+## Codex連携
+
+VS CodeのCodex拡張機能を使う場合は、`~/.codex/config.toml` に以下を追加します。すでに `[mcp_servers.weather]` がある場合は、既存のセクションを更新してください。
+
+```toml
+[mcp_servers.weather]
+command = "node"
+args = [
+    "--dns-result-order=ipv4first",
+    "--no-network-family-autoselection",
+    "/workspace/weather-mcp/src/server.js"
+]
+```
+
+最後の引数は、実行環境に合わせて `src/server.js` の絶対パスに変更してください。
+
+### 起動オプションを指定する理由
+
+検証環境では、ブラウザからOpen-Meteoに接続できても、Node.jsではIPv4の接続がタイムアウトし、IPv6の経路もないため、`fetch failed` が発生しました。以下の2つのオプションを併用すると、天気を取得できました。
+
+- `--dns-result-order=ipv4first` でDNSの検索結果のうちIPv4アドレスを優先します。
+- `--no-network-family-autoselection` でIPv4とIPv6の自動切り替えを無効にします。
+
+### 動作確認手順
+
+1. 設定を保存し、VS Codeを再起動します。
+2. Codexに「weather MCPを使って東京の天気を取得して」と依頼します。
+3. `get_weather` が呼び出され、東京の天気と気温が返ることを確認します。
+
 ## 設計
 
 構成、ツール仕様、エラー設計、認可境界については[docs/design.md](docs/design.md)を参照してください。
